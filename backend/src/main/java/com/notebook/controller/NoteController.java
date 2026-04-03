@@ -7,8 +7,13 @@ import com.notebook.dto.NoteQueryDTO;
 import com.notebook.entity.Note;
 import com.notebook.service.NoteService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -92,5 +97,30 @@ public class NoteController {
     public Result<Void> batchArchive(@RequestBody List<Long> ids) {
         noteService.batchArchive(ids);
         return Result.success("批量归档成功", null);
+    }
+    
+    @GetMapping("/{id}/export/md")
+    public ResponseEntity<byte[]> exportToMarkdown(@PathVariable Long id) {
+        Note note = noteService.getById(id);
+        if (note == null) {
+            return ResponseEntity.notFound().build();
+        }
+        
+        String markdown = noteService.exportToMarkdown(id);
+        String fileName = (note.getTitle() != null && !note.getTitle().isEmpty() 
+            ? note.getTitle() : "untitled") + ".md";
+        
+        try {
+            String encodedFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8)
+                .replace("+", "%20");
+            
+            return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, 
+                    "attachment; filename*=UTF-8''" + encodedFileName)
+                .contentType(MediaType.parseMediaType("text/markdown; charset=UTF-8"))
+                .body(markdown.getBytes(StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
     }
 }

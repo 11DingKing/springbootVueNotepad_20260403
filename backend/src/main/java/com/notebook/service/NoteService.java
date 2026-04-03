@@ -208,4 +208,46 @@ public class NoteService {
             }
         });
     }
+    
+    public String exportToMarkdown(Long id) {
+        Note note = getById(id);
+        if (note == null) {
+            throw new IllegalArgumentException("笔记不存在");
+        }
+        
+        StringBuilder sb = new StringBuilder();
+        
+        sb.append("# ").append(note.getTitle()).append("\n\n");
+        
+        if (note.getCategory() != null) {
+            sb.append("**分类**: ").append(note.getCategory().getName()).append("\n\n");
+        }
+        
+        if (note.getTags() != null && !note.getTags().isEmpty()) {
+            sb.append("**标签**: ");
+            for (int i = 0; i < note.getTags().size(); i++) {
+                if (i > 0) sb.append(", ");
+                sb.append("#").append(note.getTags().get(i).getName());
+            }
+            sb.append("\n\n");
+        }
+        
+        if (note.getCreatedAt() != null) {
+            sb.append("**创建时间**: ").append(note.getCreatedAt().toString()).append("\n\n");
+        }
+        
+        if (note.getUpdatedAt() != null) {
+            sb.append("**更新时间**: ").append(note.getUpdatedAt().toString()).append("\n\n");
+        }
+        
+        sb.append("---\n\n");
+        
+        if (note.getContent() != null && !note.getContent().isEmpty()) {
+            sb.append(note.getContent());
+        } else {
+            sb.append("*暂无内容*");
+        }
+        
+        return sb.toString();
+    }
 }

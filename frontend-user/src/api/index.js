@@ -33,7 +33,8 @@ export const noteApi = {
   toggleArchive: (id) => request.put(`/notes/${id}/archive`),
   moveCategory: (id, categoryId) => request.put(`/notes/${id}/category`, { categoryId }),
   batchMove: (ids, categoryId) => request.post('/notes/batch/move', { ids, categoryId }),
-  batchArchive: (ids) => request.post('/notes/batch/archive', ids)
+  batchArchive: (ids) => request.post('/notes/batch/archive', ids),
+  exportMd: (id) => request.get(`/notes/${id}/export/md`, { responseType: 'blob' })
 }
 
 export const trashApi = {
